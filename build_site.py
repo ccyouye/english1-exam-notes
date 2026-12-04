@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent
 BASE = ROOT.parent
 READ_MD = BASE / "阅读/成稿/书稿源文件.md"
 READ_Q = BASE / "阅读/成稿/阅读题目与翻译.json"
+READ_VIDEO = BASE / "阅读/成稿/阅读视频讲解.json"
 SMALL_DIR = BASE / "小三门/解析工程"
 SMALL_DATA = SMALL_DIR / "data"
 SMALL_OUT = SMALL_DIR / "out"
@@ -261,6 +262,8 @@ def parse_reading() -> dict:
     raw = READ_MD.read_text(encoding="utf-8")
     qpath = READ_Q if READ_Q.exists() else (ROOT / "src" / "reading_questions.json")
     qbank = json.loads(qpath.read_text(encoding="utf-8")) if qpath.exists() else {}
+    vpath = READ_VIDEO if READ_VIDEO.exists() else (ROOT / "src" / "video_notes.json")
+    vbank = json.loads(vpath.read_text(encoding="utf-8")) if vpath.exists() else {}
     year_matches = list(re.finditer(r"(?m)^# (\d{4})年英语（一）阅读\s*$", raw))
     first_year = year_matches[0].start()
     app_start = raw.index("# 附录A")
@@ -305,6 +308,13 @@ def parse_reading() -> dict:
                         "no": no,
                         "answer": fields.get("答案", "").strip(),
                         "stem": qd.get("stem", ""),
+                        "videoNote": (vbank.get(str(y), {}).get(str(tno), {}).get("questions", {}).get(str(no), {}) or {}).get("note", ""),
+                        "videoTime": (vbank.get(str(y), {}).get(str(tno), {}).get("questions", {}).get(str(no), {}) or {}).get("time", 0),
+                        "videoUrl": (
+                            f"https://www.bilibili.com/video/{vbank.get(str(y), {}).get(str(tno), {}).get('bvid', '')}"
+                            + (f"?t={(vbank.get(str(y), {}).get(str(tno), {}).get('questions', {}).get(str(no), {}) or {}).get('time', 0)}"
+                               if (vbank.get(str(y), {}).get(str(tno), {}).get("questions", {}).get(str(no), {}) or {}).get("time", 0) else "")
+                        ) if vbank.get(str(y), {}).get(str(tno), {}).get("bvid") else "",
                         "stemZh": qd.get("stemZh", ""),
                         "options": [
                             {
@@ -324,9 +334,16 @@ def parse_reading() -> dict:
                         "pitfall": fields.get("避坑", ""),
                     }
                 )
+            vd = vbank.get(str(y), {}).get(str(tno), {})
             texts.append(
                 {
                     "no": tno,
+                    "video": {
+                        "bvid": vd.get("bvid", ""),
+                        "url": f"https://www.bilibili.com/video/{vd.get('bvid', '')}" if vd.get("bvid") else "",
+                        "summary": vd.get("summary", []),
+                        "methodTags": vd.get("methodTags", []),
+                    } if vd.get("bvid") else None,
                     "speed": {
                         "keyword": speed.get("主旨词", ""),
                         "structure": speed.get("文章结构", ""),

@@ -150,6 +150,7 @@
         <a class="nav-link" data-nav="reading-guide" href="#/reading/guide"><span class="ni">壹</span>方法论总纲</a>
         <a class="nav-link" data-nav="reading-quick" href="#/reading/quick"><span class="ni">贰</span>题型速查 / 讲义例题</a>
         <a class="nav-link" data-nav="reading-methods" href="#/reading/methods"><span class="ni">叁</span>方法统计与索引</a>
+        <a class="nav-link" data-nav="reading-videos" href="#/reading/videos"><span class="ni">影</span>视频精讲索引</a>
         <a class="nav-link" data-nav="reading-answers" href="#/reading/answers"><span class="ni">答</span>答案速查</a>
         <div class="nav-title" style="margin-top:12px">真题 2005—2026</div>
         ${years(R.years.map((y) => y.year), "reading")}
@@ -179,7 +180,7 @@
     if (!r.seg.length) key = "home";
     else if (r.seg[0] === "search") key = "search";
     else if (r.seg[0] === "reading") {
-      if (["preface", "guide", "quick", "methods", "answers"].includes(r.seg[1])) key = "reading-" + r.seg[1];
+      if (["preface", "guide", "quick", "methods", "answers", "videos"].includes(r.seg[1])) key = "reading-" + r.seg[1];
       else key = "reading-" + r.seg[1];
     } else if (r.seg[0] === "small") {
       if (["guide", "methods", "answers"].includes(r.seg[1])) key = "small-" + r.seg[1];
@@ -210,7 +211,7 @@
     <section class="hero">
       <div class="eyebrow">考研英语（一） · 2005—2026</div>
       <h1>把真题，<br><span class="accent">读成方法。</span></h1>
-      <p class="lead">两本逐题解析合成一个离线阅读库：<b>阅读 Part A</b> 2005—2026（88 篇 440 题），<b>小三门</b> 2010—2026（完形 340 空、新题型 85 题、翻译 85 句）。每道题都标注定位、可用方法、逐项比错与避坑点，可按年份、题型、方法、关键词自由检索。</p>
+      <p class="lead">两本逐题解析合成一个离线阅读库：<b>阅读 Part A</b> 2005—2026（88 篇 440 题），<b>小三门</b> 2010—2026（完形 340 空、新题型 85 题、翻译 85 句）。每道题都标注定位、可用方法、逐项比错与避坑点，并接入 64 个 2025 年发布的 B 站逐题精讲视频要点；可按年份、题型、方法、关键词自由检索。</p>
       <div class="hero-actions">
         <a class="btn primary" href="#/reading/2026">从最新一套开始 <span aria-hidden="true">→</span></a>
         <a class="btn" href="#/small/2026">小三门 2026</a>
@@ -231,7 +232,7 @@
           <div class="bk">Reading · Part A</div>
           <h2><a href="#/reading/${yearsR[yearsR.length - 1]}">阅读逐题解析</a></h2>
           <div class="desc">颉斌斌阅读方法论落地：精准定位、选项比错、主旨校验。每年四篇，先“文章速读”，再逐题给题干、选项中英对照、定位句、可用方法、解析与避坑。</div>
-          <div class="nums"><span><b>${readN}</b>题</span><span><b>88</b>篇</span><span><b>22</b>年</span><span><b>${R.stats.methods.length}</b>种方法</span></div>
+          <div class="nums"><span><b>${readN}</b>题</span><span><b>88</b>篇</span><span><b>22</b>年</span><span><b>${R.stats.methods.length}</b>种方法</span><span><b>64</b>视频</span></div>
           <div class="year-grid">${yearList(yearsR, "reading")}</div>
           <a class="btn sm" style="margin-top:4px" href="#/reading/${yearsR[yearsR.length - 1]}">进入阅读解析 →</a>
         </div>
@@ -342,6 +343,7 @@
             ${field("定位", `<div class="ftext locate">${md(q.locate)}</div>`)}
             ${field("可用方法", methods)}
             ${field("解析", `<div class="ftext">${md(q.analysis)}</div>`)}
+            ${q.videoNote ? field("视频讲解", `<div class="ftext">${md(q.videoNote)}</div><a class="video-link" href="${esc(q.videoUrl)}" target="_blank" rel="noopener">看老师讲这道题 ↗</a>`) : ""}
             ${field("讲义对应", `<div class="ftext" style="font-size:13.8px;color:var(--muted)">${md(q.ref)}</div>`)}
             <div class="pitfall"><b>避坑</b>${md(q.pitfall)}</div>
           </div>
@@ -374,6 +376,11 @@
       <div class="brief-head">文章速读 <span style="letter-spacing:.08em;color:var(--faint);font-weight:400">SPEED READ</span><span class="spacer"></span><span class="hint">Text ${t.no}</span></div>
       ${rows}
     </div>
+    ${t.video && t.video.summary && t.video.summary.length ? `<div class="video-card">
+      <div class="video-head"><span class="video-badge">视频讲解</span><span class="hint">2025 年发布 · 颉斌斌逐题精讲</span><span class="spacer"></span><a class="btn sm" href="${esc(t.video.url)}" target="_blank" rel="noopener">B站打开 ↗</a></div>
+      <ul class="video-points">${t.video.summary.map((x) => `<li>${md(x)}</li>`).join("")}</ul>
+      ${t.video.methodTags && t.video.methodTags.length ? `<div class="video-tags">${t.video.methodTags.map((x) => `<span class="video-tag">${esc(x)}</span>`).join("")}</div>` : ""}
+    </div>` : ""}
     <div class="section-title" style="margin-top:30px">逐题解析 <span class="en">QUESTIONS</span>
       <span class="spacer"></span>
       <span class="qjump">${t.questions.map((q) => `<button data-jump="r-${year}-${q.no}">${q.no}</button>`).join("")}</span>
@@ -721,6 +728,36 @@
     <div class="footer"><span>小三门 · ${esc(code)}</span><span>${c.questions.length} 处</span></div>`;
   }
 
+  function renderReadingVideos() {
+    const vids = [];
+    R.years.forEach((y) => y.texts.forEach((t) => { if (t.video && t.video.summary && t.video.summary.length) vids.push({ y: y.year, t }); }));
+    const groups = R.years
+      .map((y) => {
+        const cards = y.texts
+          .filter((t) => t.video && t.video.summary && t.video.summary.length)
+          .map(
+            (t) => `<article class="video-item">
+              <div class="vi-head"><span class="vi-no">Text ${t.no}</span><span class="hint">2025 年发布</span><span class="spacer"></span><a class="vi-bili" href="${esc(t.video.url)}" target="_blank" rel="noopener">B站 ↗</a></div>
+              <ul class="vi-points">${t.video.summary.slice(0, 3).map((x) => `<li>${md(x)}</li>`).join("")}</ul>
+              <div class="vi-foot"><a href="#/reading/${y.year}/${t.no}">查看完整要点与逐题解析 →</a></div>
+            </article>`
+          )
+          .join("");
+        return cards ? `<section class="v-year" id="v-${y.year}"><div class="v-year-head"><h2>${y.year} 年</h2><span class="hint">英语（一）· 4 篇</span></div><div class="video-grid">${cards}</div></section>` : "";
+      })
+      .join("");
+    return `
+    <div class="page-head">
+      <div class="eyebrow">READING · VIDEO NOTES · 2025</div>
+      <h1>阅读视频精讲索引</h1>
+      <div class="sub">颉斌斌老师 2025 年发布的「考研英语阅读 YYYY 年（一）TextN」逐题精讲，共 ${vids.length} 个视频。每条视频都逐条核验为 2025 年发布；下列要点提炼自视频字幕中老师实际讲解的方法与思路，逐题版本已嵌入各年 Text 页的题目卡片。</div>
+      <div class="meta-row"><span class="pill accent">${vids.length} 个视频</span><span class="pill">2010—2025</span><span class="pill">16 年 × 4 篇</span><span class="pill gold">2025 年发布</span></div>
+    </div>
+    <div class="notice" style="margin:0 0 18px">点每张卡片的「B站 ↗」看原视频；点底部链接进入该篇的逐题解析。题目卡片中的「视频讲解」栏，是该题对应片段的老师讲法，附时间戳跳转。</div>
+    ${groups}
+    <div class="footer"><span>视频来源：颉斌斌老师 B 站 · 2025 年发布</span><span>${vids.length} 个视频 · 字幕提炼</span></div>`;
+  }
+
   function renderReadingAnswers() {
     const rows = R.answers
       .map(
@@ -783,7 +820,7 @@
           type: "文章速读",
           route: `#/reading/${y.year}/${t.no}`,
           focus: `brief-${y.year}-${t.no}`,
-          text: [t.speed.keyword, t.speed.structure, t.speed.gist, t.speed.attitude, t.speed.tips].join(" "),
+          text: [t.speed.keyword, t.speed.structure, t.speed.gist, t.speed.attitude, t.speed.tips, ...(t.video && t.video.summary ? t.video.summary : [])].join(" "),
         });
         t.questions.forEach((q) => {
           idx.push({
@@ -797,6 +834,7 @@
             text: [
               q.stem, q.stemZh, q.type, q.locate, q.methodsRaw, q.analysis, q.ref, q.pitfall,
               ...(q.options || []).flatMap((o) => [o.text, o.zh]),
+              q.videoNote || "",
             ].join(" "),
           });
         });
@@ -1064,6 +1102,10 @@
         html = renderReadingMethods();
         setCrumb([{ text: "总览", href: "#/" }, "阅读", "方法统计"]);
         document.title = "方法统计与索引 · 真题解析库";
+      } else if (sub === "videos") {
+        html = renderReadingVideos();
+        setCrumb([{ text: "总览", href: "#/" }, "阅读", "视频精讲"]);
+        document.title = "视频精讲索引 · 真题解析库";
       } else if (sub === "answers") {
         html = renderReadingAnswers();
         setCrumb([{ text: "总览", href: "#/" }, "阅读", "答案速查"]);
